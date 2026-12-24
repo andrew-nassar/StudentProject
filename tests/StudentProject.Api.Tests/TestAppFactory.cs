@@ -49,7 +49,12 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IDisposable
     private readonly SqliteConnection _connection;
     private readonly int _dailyUploadQuota;
 
-    public TestAppFactory(int dailyUploadQuota = 100)
+    public TestAppFactory()
+        : this(100)
+    {
+    }
+
+    public TestAppFactory(int dailyUploadQuota)
     {
         _dailyUploadQuota = dailyUploadQuota;
         _connection = new SqliteConnection("Data Source=:memory:");

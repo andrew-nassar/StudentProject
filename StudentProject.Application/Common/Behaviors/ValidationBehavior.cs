@@ -6,6 +6,7 @@ namespace StudentProject.Application.Common.Behaviors;
 
 /// <summary>Runs all FluentValidation validators for a request before its handler.</summary>
 public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : notnull
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
