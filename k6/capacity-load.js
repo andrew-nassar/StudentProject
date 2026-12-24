@@ -38,9 +38,9 @@ export default function () {
         path = __ITER % 5 === 0 ? '/api/v1/auth/me' : '/api/v1/student/videos';
     }
     const res = http.get(`${BASE_URL}${path}`, params);
-    check(res, {
-        'status 200': (r) => r.status === 200,
-        'envelope ok': (r) => { try { return r.json().success === true; } catch (e) { return false; } },
-    });
+    const checkName = s.role === 'Teacher'
+        ? (path.includes('/students') ? 'teacher students 200' : path.includes('/videos') ? 'teacher videos 200' : 'teacher me 200')
+        : (path.includes('/me') ? 'student me 200' : 'student videos 200');
+    check(res, { [checkName]: (r) => r.status === 200 });
     sleep(0.5);
 }

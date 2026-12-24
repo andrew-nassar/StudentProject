@@ -155,26 +155,17 @@ jobs:
           cat results/capacity.csv
           cat results/verdict.txt
 
-      - name: Surface load results as annotations
-        if: always()
-        run: |
-          for f in results/capacity.csv results/verdict.txt results/login-burst.txt results/seed.log results/system-info.txt; do
-            if [ -f "$f" ]; then
-              echo "## $f" >> "$GITHUB_STEP_SUMMARY"
-              cat "$f" >> "$GITHUB_STEP_SUMMARY"
-              tail -30 "$f" | while IFS= read -r l; do echo "::notice::$f :: $l"; done
-            fi
-          done
-          for f in results/stage-*.log results/login-burst.log; do
-            if [ -f "$f" ]; then tail -30 "$f" | while IFS= read -r l; do echo "::error::$f :: $l"; done; fi
-          done
-          tail -25 results/api.log 2>/dev/null | while IFS= read -r l; do echo "::error::api.log :: $l"; done
-
       - name: Stop API + upload results
         if: always()
         run: |
           kill "$(cat /tmp/api.pid 2>/dev/null)" 2>/dev/null || true
           tail -40 results/api.log 2>/dev/null || true
+
+      - name: Surface load results as annotations
+        if: always()
+        run: |
+          python3 .github/scripts/diagnose.py || true
+          cat results/capacity.csv >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Upload load results
         if: always()

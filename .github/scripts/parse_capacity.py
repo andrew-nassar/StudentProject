@@ -22,6 +22,15 @@ def parse_duration_ms(text, metric):
         return to_ms(mm.group(1), mm.group(2) or "ms") if mm else float("nan")
     return grab
 
+def parse_checks(text):
+    m = re.search(r"checks_failed\.+: ([\d.]+)%\s+(\d+) out of (\d+)", text)
+    if m:
+        fails = int(m.group(2)); total = int(m.group(3))
+        return total - fails, fails
+    line = find_line(text, "checks")
+    cm = re.search(r"✓\s*(\d+)\s*✗\s*(\d+)", line)
+    return (int(cm.group(1)), int(cm.group(2))) if cm else (0, 0)
+
 def find_line(text, metric):
     m = re.search(rf"^\s*{re.escape(metric)}\.+:.*$", text, re.M)
     return m.group(0) if m else ""
@@ -42,9 +51,7 @@ if mode == "capacity":
     req_line = find_line(text, "http_reqs")
     rm = re.search(r":\s*(\d+)", req_line)
     reqs = int(rm.group(1)) if rm else 0
-    checks_line = find_line(text, "checks")
-    cm = re.search(r"✓\s*(\d+)\s*✗\s*(\d+)", checks_line)
-    passes, fails = (int(cm.group(1)), int(cm.group(2))) if cm else (0, 0)
+    passes, fails = parse_checks(text)
     if failed != failed:  # NaN -> derive from checks
         failed = (fails / (passes + fails)) if (passes + fails) else 1.0
     breach = (p95 == p95 and p95 > 500) or failed > 0.01
@@ -54,9 +61,7 @@ if mode == "capacity":
 elif mode == "login":
     log_path, vus, duration_s = sys.argv[2], int(sys.argv[3]), float(sys.argv[4])
     text = open(log_path, encoding="utf-8", errors="replace").read()
-    checks_line = find_line(text, "checks")
-    cm = re.search(r"✓\s*(\d+)\s*✗\s*(\d+)", checks_line)
-    passes, fails = (int(cm.group(1)), int(cm.group(2))) if cm else (0, 0)
+    passes, fails = parse_checks(text)
     attempts = passes + fails
     rate = (passes / attempts) if attempts else 0.0
     print(f"login_burst vus={vus} duration={duration_s}s attempts={attempts} success={passes} rejected/other={fails} success_rate={rate:.3f}")
