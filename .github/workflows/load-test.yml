@@ -58,11 +58,26 @@ jobs:
           k6 version | tee results/k6-version.txt
 
       - name: Restore + build API and seed tool
+        continue-on-error: true
         run: |
-          dotnet restore StudentProject.API/StudentProject.API.csproj
-          dotnet build StudentProject.API/StudentProject.API.csproj -c Release --no-restore
-          dotnet restore tools/LoadSeed/LoadSeed.csproj
-          dotnet build tools/LoadSeed/LoadSeed.csproj -c Release --no-restore
+          set +e
+          {
+            dotnet restore StudentProject.API/StudentProject.API.csproj
+            echo "RESTORE_API=$?"
+            dotnet build StudentProject.API/StudentProject.API.csproj -c Release --no-restore
+            echo "BUILD_API=$?"
+            dotnet restore tools/LoadSeed/LoadSeed.csproj
+            echo "RESTORE_TOOL=$?"
+            dotnet build tools/LoadSeed/LoadSeed.csproj -c Release --no-restore
+            echo "BUILD_TOOL=$?"
+          } > build.log 2>&1
+          cat build.log
+
+      - name: Surface build result
+        if: always()
+        run: |
+          grep -E ": error " build.log | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+          grep -q "BUILD_API=0" build.log && grep -q "BUILD_TOOL=0" build.log || exit 1
 
       - name: Seed database (50 teachers / 10,000 students / 5,000 videos)
         run: |
