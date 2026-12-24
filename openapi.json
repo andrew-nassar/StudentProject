@@ -1391,7 +1391,7 @@
       "CompleteUploadRequest": {
         "required": [
           "uploadId",
-          "youTubeVideoId"
+          "youtubeVideoId"
         ],
         "type": "object",
         "properties": {
@@ -1399,7 +1399,7 @@
             "type": "string",
             "format": "uuid"
           },
-          "youTubeVideoId": {
+          "youtubeVideoId": {
             "type": "string"
           }
         }
@@ -1819,8 +1819,8 @@
         "required": [
           "id",
           "title",
-          "youTubeUrl",
-          "youTubeVideoId",
+          "youtubeUrl",
+          "youtubeVideoId",
           "embedUrl",
           "teacherId",
           "grade",
@@ -1837,10 +1837,10 @@
           "title": {
             "type": "string"
           },
-          "youTubeUrl": {
+          "youtubeUrl": {
             "type": "string"
           },
-          "youTubeVideoId": {
+          "youtubeVideoId": {
             "type": "string",
             "nullable": true
           },
