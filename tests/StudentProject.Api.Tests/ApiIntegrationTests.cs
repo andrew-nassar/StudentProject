@@ -16,6 +16,11 @@ public sealed class ApiTestClient
     public async Task<JsonElement> LoginAsync(string username, string password)
     {
         var response = await Http.PostAsJsonAsync("/api/v1/auth/login", new { username, password });
+        if (!response.IsSuccessStatusCode)
+        {
+            var errorText = await response.Content.ReadAsStringAsync();
+            throw new InvalidOperationException($"Login failed for '{username}': {(int)response.StatusCode} {errorText}");
+        }
         var body = await ReadDataAsync(response);
         CsrfToken = body.GetProperty("csrfToken").GetString();
         return body.GetProperty("user");
@@ -94,7 +99,8 @@ public class AuthAndSecurityTests : IClassFixture<TestAppFactory>
     {
         var client = NewClient();
         var response = await client.Http.PostAsJsonAsync("/api/v1/auth/login", new { username = "rootadmin", password = "nope-nope" });
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == HttpStatusCode.Unauthorized, $"Expected 401, got {(int)response.StatusCode}: {body}");
     }
 
     [Fact]
