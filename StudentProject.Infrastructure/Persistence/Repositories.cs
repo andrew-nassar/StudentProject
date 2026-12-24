@@ -85,8 +85,8 @@ public sealed class StudentRepository : IStudentRepository
         return (items, total);
     }
 
-    public Task<IReadOnlyList<Student>> GetByTeacherAndGradeAsync(Guid teacherId, string gradeName, CancellationToken cancellationToken = default) =>
-        _db.Students.Include(s => s.Grade)
+    public async Task<IReadOnlyList<Student>> GetByTeacherAndGradeAsync(Guid teacherId, string gradeName, CancellationToken cancellationToken = default) =>
+        await _db.Students.Include(s => s.Grade)
             .Where(s => s.TeacherId == teacherId && s.Grade.Name == gradeName)
             .ToListAsync(cancellationToken);
 
@@ -143,8 +143,8 @@ public sealed class VideoRepository : IVideoRepository
         return (items, total);
     }
 
-    public Task<IReadOnlyList<Video>> GetByTeacherAndGradeAsync(Guid teacherId, Guid gradeId, CancellationToken cancellationToken = default) =>
-        _db.Videos.AsNoTracking().Include(v => v.Grade)
+    public async Task<IReadOnlyList<Video>> GetByTeacherAndGradeAsync(Guid teacherId, Guid gradeId, CancellationToken cancellationToken = default) =>
+        await _db.Videos.AsNoTracking().Include(v => v.Grade)
             .Where(v => v.TeacherId == teacherId && v.GradeId == gradeId)
             .OrderByDescending(v => v.CreatedAt).ToListAsync(cancellationToken);
 
