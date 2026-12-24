@@ -11,7 +11,7 @@ using StudentProject.Application.YouTube;
 
 namespace StudentProject.API.Controllers;
 
-public sealed record CreateVideoRequest(string Title, string YouTubeUrl, string Grade);
+public sealed record CreateVideoRequest(string Title, [property: JsonPropertyName("youtubeUrl")] string YouTubeUrl, string Grade);
 public sealed record InitiateUploadRequest(string Title, string Grade, string ContentType, long FileSizeBytes, bool MadeForKids);
 public sealed record CompleteUploadRequest(Guid UploadId, [property: JsonPropertyName("youtubeVideoId")] string YouTubeVideoId);
 
