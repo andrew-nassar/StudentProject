@@ -17,14 +17,14 @@ using StudentProject.Infrastructure.Security;
 //   LoadSeed --db /tmp/load.db --teachers 50 --students 10000 --videos 5000
 //            --iterations 10000 --sessions-students 2000 --out k6/sessions-data.json
 
-var args = ParseArgs(args);
-string dbPath = Get(args, "db", "/tmp/load.db");
-int teacherCount = GetInt(args, "teachers", 50);
-int studentCount = GetInt(args, "students", 10000);
-int videoCount = GetInt(args, "videos", 5000);
-int iterations = GetInt(args, "iterations", 10000);
-int sessionStudents = GetInt(args, "sessions-students", 2000);
-string outPath = Get(args, "out", "k6/sessions-data.json");
+var argMap = ParseArgs(args);
+string dbPath = Get(argMap, "db", "/tmp/load.db");
+int teacherCount = GetInt(argMap, "teachers", 50);
+int studentCount = GetInt(argMap, "students", 10000);
+int videoCount = GetInt(argMap, "videos", 5000);
+int iterations = GetInt(argMap, "iterations", 10000);
+int sessionStudents = GetInt(argMap, "sessions-students", 2000);
+string outPath = Get(argMap, "out", "k6/sessions-data.json");
 
 if (File.Exists(dbPath)) File.Delete(dbPath);
 
