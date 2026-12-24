@@ -143,7 +143,7 @@ public sealed class UpdateStudentCommandHandler : IRequestHandler<UpdateStudentC
 
     public async Task<StudentDto> Handle(UpdateStudentCommand request, CancellationToken cancellationToken)
     {
-        var student = await LoadOwnStudentAsync(request.TeacherId, request.StudentId, cancellationToken);
+        var student = await LoadOwnStudentAsync(request.TeacherId, request.StudentId, _students, cancellationToken);
         var grade = await _grades.GetByNameAsync(request.Grade, cancellationToken)
             ?? throw new ValidationAppException(new Dictionary<string, string[]> { ["grade"] = new[] { "صف غير معروف" } });
 
