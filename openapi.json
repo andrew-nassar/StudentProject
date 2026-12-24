@@ -1472,7 +1472,7 @@
       "CreateVideoRequest": {
         "required": [
           "title",
-          "youTubeUrl",
+          "youtubeUrl",
           "grade"
         ],
         "type": "object",
@@ -1480,7 +1480,7 @@
           "title": {
             "type": "string"
           },
-          "youTubeUrl": {
+          "youtubeUrl": {
             "type": "string"
           },
           "grade": {
