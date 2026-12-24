@@ -26,7 +26,7 @@ for block in blocks:
                 out_lines.append(s)
             if len(out_lines) >= 2:
                 break
-    detail = " | ".join([msg[:300], frame[:180]] + [l[:220] for l in out_lines])
+    detail = " | ".join([msg[:1600]] + [l[:220] for l in out_lines])
     print(f"::error title={esc(name)}::{esc(detail)}")
     count += 1
     if count >= 25:
