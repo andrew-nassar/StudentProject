@@ -33,7 +33,7 @@ public sealed class ExceptionEnvelopeMiddleware
         {
             _logger.LogError(ex, "Unhandled error {TraceId}", context.TraceIdentifier);
             var message = _environment.IsDevelopment() || _environment.IsEnvironment("Testing")
-                ? $"حدث خطأ غير متوقع في الخادم ({ex.GetType().Name}: {ex.Message})"
+                ? $"حدث خطأ غير متوقع في الخادم ({ex.ToString()[..Math.Min(700, ex.ToString().Length)]})"
                 : "حدث خطأ غير متوقع في الخادم";
             await WriteErrorAsync(context, 500, "INTERNAL_ERROR", message);
         }
