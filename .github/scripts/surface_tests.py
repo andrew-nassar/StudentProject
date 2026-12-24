@@ -32,7 +32,7 @@ for block in blocks:
     if count >= 25:
         break
 
-if count == 0:
+if count == 0 and "Failed " in log:
     print("::error::No structured failures parsed")
     for line in log.splitlines()[-40:]:
         print(f"::error::{esc(line)}")
