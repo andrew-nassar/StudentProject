@@ -56,8 +56,12 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IDisposable
         _connection.Open();
     }
 
-    public HttpClient CreateApiClient() =>
-        CreateClient(new WebApplicationFactoryClientOptions { HandleCookie = true, BaseAddress = new Uri("http://localhost") });
+    public HttpClient CreateApiClient()
+    {
+        var client = CreateDefaultClient(new CookieJarHandler());
+        client.BaseAddress = new Uri("http://localhost");
+        return client;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -102,5 +106,24 @@ public sealed class TestAppFactory : WebApplicationFactory<Program>, IDisposable
             _connection.Dispose();
         }
         base.Dispose(disposing);
+    }
+}
+
+/// <summary>Minimal cookie jar handler: keeps the sp_session cookie between requests.</summary>
+public sealed class CookieJarHandler : DelegatingHandler
+{
+    private string? _cookie;
+
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        if (_cookie is not null)
+            request.Headers.Add("Cookie", _cookie);
+
+        var response = await base.SendAsync(request, cancellationToken);
+
+        if (response.Headers.TryGetValues("Set-Cookie", out var values))
+            _cookie = string.Join("; ", values.Select(v => v.Split(';')[0].Trim()));
+
+        return response;
     }
 }

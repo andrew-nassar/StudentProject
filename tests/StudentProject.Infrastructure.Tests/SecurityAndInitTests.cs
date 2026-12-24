@@ -53,7 +53,7 @@ public class SecretProtectorTests
     {
         var protector = Make(7);
         var cipher = protector.Protect("refresh-token-value");
-        Assert.NotContains("refresh-token-value", cipher);
+        Assert.DoesNotContain("refresh-token-value", cipher);
         Assert.Equal("refresh-token-value", protector.Unprotect(cipher));
     }
 
