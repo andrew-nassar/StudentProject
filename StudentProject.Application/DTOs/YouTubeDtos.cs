@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace StudentProject.Application.DTOs;
 
 public sealed record YouTubeStatusDto(bool Connected, string? ChannelId, string? ChannelTitle, DateTime? ConnectedAt);
@@ -9,7 +11,7 @@ public sealed record VideoUploadDto(
     string Grade,
     bool MadeForKids,
     string Status,
-    string? YouTubeVideoId,
+    [property: JsonPropertyName("youtubeVideoId")] string? YouTubeVideoId,
     DateTime InitiatedAt,
     DateTime ExpiresAt,
     DateTime? CompletedAt);

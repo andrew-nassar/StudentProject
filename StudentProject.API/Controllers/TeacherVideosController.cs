@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,7 @@ namespace StudentProject.API.Controllers;
 
 public sealed record CreateVideoRequest(string Title, string YouTubeUrl, string Grade);
 public sealed record InitiateUploadRequest(string Title, string Grade, string ContentType, long FileSizeBytes, bool MadeForKids);
-public sealed record CompleteUploadRequest(Guid UploadId, string YouTubeVideoId);
+public sealed record CompleteUploadRequest(Guid UploadId, [property: JsonPropertyName("youtubeVideoId")] string YouTubeVideoId);
 
 [Route("api/v1/teacher")]
 [Authorize(Roles = "Teacher")]
