@@ -1,6 +1,10 @@
 name: Load Test
 
+# TEMPORARY (until this branch merges to master): push trigger gated on a
+# [load-test] commit message, because workflow_dispatch requires the workflow
+# file to exist on the default branch. Remove the push trigger after merge.
 on:
+  push:
   workflow_dispatch:
     inputs:
       stages:
@@ -21,6 +25,7 @@ permissions:
 
 jobs:
   capacity:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[load-test]')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -90,7 +95,7 @@ jobs:
           tail -20 "$GITHUB_WORKSPACE/results/api.log" || true
 
       - name: Login burst (30s, 50 VUs, distinct accounts, one source IP)
-        if: ${{ inputs.run_login_burst == 'true' }}
+        if: ${{ github.event_name == 'push' || inputs.run_login_burst == 'true' }}
         run: |
           set +e
           k6 run --vus 50 --duration 30s --summary-export results/login-burst.json k6/login-burst.js > results/login-burst.log 2>&1
@@ -102,11 +107,11 @@ jobs:
         run: |
           set +e
           echo "vus,p95_ms,avg_ms,p99_ms,error_rate,requests,rps,checks_pass,checks_fail,verdict" > results/capacity.csv
-          DURATION="${{ inputs.duration }}"
+          DURATION="${{ inputs.duration || '60s' }}"
           DUR_S=$(echo "$DURATION" | tr -dc '0-9')
           STOPPED=""
           LAST_OK="none"
-          IFS=',' read -ra STAGES <<< "${{ inputs.stages }}"
+          IFS=',' read -ra STAGES <<< "${{ inputs.stages || '50,100,200,500,1000' }}"
           for VUS in "${STAGES[@]}"; do
             VUS=$(echo "$VUS" | tr -d ' ')
             [ -z "$VUS" ] && continue
