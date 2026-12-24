@@ -110,15 +110,6 @@ jobs:
           curl -s -o /dev/null -w "final ready code: %{http_code}\n" http://127.0.0.1:5049/api/v1/grades || true
           tail -20 "$GITHUB_WORKSPACE/results/api.log" || true
 
-      - name: Login burst (30s, 50 VUs, distinct accounts, one source IP)
-        if: ${{ github.event_name == 'push' || inputs.run_login_burst == 'true' }}
-        run: |
-          set +e
-          k6 run --vus 50 --duration 30s --summary-export results/login-burst.json k6/login-burst.js > results/login-burst.log 2>&1
-          echo "k6 exit: $?" >> results/login-burst.log
-          python3 .github/scripts/parse_capacity.py login results/login-burst.log 50 30 | tee results/login-burst.txt
-          tail -25 results/login-burst.log
-
       - name: Capacity stages (stop at first p95>500ms or errors>1%)
         run: |
           set +e
@@ -154,6 +145,15 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat results/capacity.csv
           cat results/verdict.txt
+
+      - name: Login burst (30s, 50 VUs, distinct accounts, one source IP)
+        if: ${{ github.event_name == 'push' || inputs.run_login_burst == 'true' }}
+        run: |
+          set +e
+          k6 run --vus 50 --duration 30s --summary-export results/login-burst.json k6/login-burst.js > results/login-burst.log 2>&1
+          echo "k6 exit: $?" >> results/login-burst.log
+          python3 .github/scripts/parse_capacity.py login results/login-burst.log 50 30 | tee results/login-burst.txt
+          tail -25 results/login-burst.log
 
       - name: Stop API + upload results
         if: always()

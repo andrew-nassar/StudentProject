@@ -32,10 +32,12 @@ for line in seed.splitlines():
 for path in sorted(glob.glob("results/stage-*.log")):
     stage = os.path.basename(path).replace("stage-", "").replace(".log", "")
     text = read(path)
-    for line in text.splitlines():
+    lines = text.splitlines()
+    for i, line in enumerate(lines):
         ls = line.strip()
         if "↳" in ls:
-            notice(f"stage{stage}-check", ls)
+            prev = lines[i - 1].strip() if i > 0 else ""
+            notice(f"stage{stage}-check", f"{prev} {ls}"[-260:])
     for pat, tag in [(r"http_req_failed\.+:.*", "failed"), (r"checks_failed\.+:.*", "checks_failed"),
                      (r"http_req_duration\.+:.*p\(95\)=[\d.]+(?:ms|µs|s).*", "duration"), (r"iterations\.+:.*", "iterations")]:
         m = re.search(pat, text)
