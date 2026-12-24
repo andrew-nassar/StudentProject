@@ -47,16 +47,10 @@ public sealed class FakeYouTubeService : IYouTubeService
 public sealed class TestAppFactory : WebApplicationFactory<Program>, IDisposable
 {
     private readonly SqliteConnection _connection;
-    private readonly int _dailyUploadQuota;
+    private readonly int _dailyUploadQuota = 100;
 
     public TestAppFactory()
-        : this(100)
     {
-    }
-
-    public TestAppFactory(int dailyUploadQuota)
-    {
-        _dailyUploadQuota = dailyUploadQuota;
         _connection = new SqliteConnection("Data Source=:memory:");
         _connection.Open();
     }
