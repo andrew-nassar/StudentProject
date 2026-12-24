@@ -8,10 +8,12 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.19" />
-<PackageReference Include="MediatR" Version="12.0.0" />
-<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.19" />
-<ProjectReference Include="..\StudentProject.Application\StudentProject.Application.csproj" />
-<ProjectReference Include="..\StudentProject.Infrastructure\StudentProject.Infrastructure.csproj" />
+    <PackageReference Include="MediatR" Version="12.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StudentProject.Application\StudentProject.Application.csproj" />
+    <ProjectReference Include="..\StudentProject.Infrastructure\StudentProject.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

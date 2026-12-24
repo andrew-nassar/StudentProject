@@ -7,9 +7,14 @@
   </PropertyGroup>
 
   <ItemGroup>
-<PackageReference Include="MediatR" Version="12.0.0" />
-<PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.19" />
-<ProjectReference Include="..\StudentProject.Domain\StudentProject.Domain.csproj" />
+    <PackageReference Include="MediatR" Version="12.0.0" />
+    <PackageReference Include="FluentValidation" Version="11.9.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.9.0" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StudentProject.Domain\StudentProject.Domain.csproj" />
   </ItemGroup>
 
 </Project>

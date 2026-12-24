@@ -36,7 +36,7 @@ jobs:
       - name: Generate openapi.json
         run: |
           mkdir -p out
-          dotnet StudentProject.API/bin/Release/net9.0/StudentProject.API.dll --urls http://127.0.0.1:5099 > out/api.log 2>&1 &
+          ASPNETCORE_ENVIRONMENT=Development dotnet StudentProject.API/bin/Release/net9.0/StudentProject.API.dll --urls http://127.0.0.1:5099 > out/api.log 2>&1 &
           API_PID=$!
           for i in $(seq 1 30); do
             if curl -fs http://127.0.0.1:5099/openapi/v1.json -o openapi.json; then break; fi
