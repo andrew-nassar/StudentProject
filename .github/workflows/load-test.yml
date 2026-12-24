@@ -141,7 +141,7 @@ jobs:
             echo "k6 exit: $?" >> "results/stage-$VUS.log"
             python3 .github/scripts/parse_capacity.py capacity "results/stage-$VUS.json" "$VUS" "$DUR_S" >> results/capacity.csv
             CODE=$?
-            if [ "$CODE" = "10" ]; then STOPPED="$VUS"; else LAST_OK="$VUS"; fi
+            if [ "$CODE" = "10" ]; then STOPPED="breach-at-$VUS"; elif [ "$CODE" = "0" ]; then LAST_OK="$VUS"; else STOPPED="parser-error-at-$VUS(code=$CODE)"; fi
             tail -5 "results/stage-$VUS.log"
           done
           {
@@ -154,6 +154,21 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           cat results/capacity.csv
           cat results/verdict.txt
+
+      - name: Surface load results as annotations
+        if: always()
+        run: |
+          for f in results/capacity.csv results/verdict.txt results/login-burst.txt results/seed.log results/system-info.txt; do
+            if [ -f "$f" ]; then
+              echo "## $f" >> "$GITHUB_STEP_SUMMARY"
+              cat "$f" >> "$GITHUB_STEP_SUMMARY"
+              tail -30 "$f" | while IFS= read -r l; do echo "::notice::$f :: $l"; done
+            fi
+          done
+          for f in results/stage-*.log results/login-burst.log; do
+            if [ -f "$f" ]; then tail -30 "$f" | while IFS= read -r l; do echo "::error::$f :: $l"; done; fi
+          done
+          tail -25 results/api.log 2>/dev/null | while IFS= read -r l; do echo "::error::api.log :: $l"; done
 
       - name: Stop API + upload results
         if: always()
