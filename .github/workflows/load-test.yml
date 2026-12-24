@@ -116,7 +116,7 @@ jobs:
           set +e
           k6 run --vus 50 --duration 30s --summary-export results/login-burst.json k6/login-burst.js > results/login-burst.log 2>&1
           echo "k6 exit: $?" >> results/login-burst.log
-          python3 .github/scripts/parse_capacity.py login results/login-burst.json 50 30 | tee results/login-burst.txt
+          python3 .github/scripts/parse_capacity.py login results/login-burst.log 50 30 | tee results/login-burst.txt
           tail -25 results/login-burst.log
 
       - name: Capacity stages (stop at first p95>500ms or errors>1%)
@@ -139,7 +139,7 @@ jobs:
               k6 run --vus "$VUS" --duration "$DURATION" --summary-export "results/stage-$VUS.json" k6/capacity-load.js \
               > "results/stage-$VUS.log" 2>&1
             echo "k6 exit: $?" >> "results/stage-$VUS.log"
-            python3 .github/scripts/parse_capacity.py capacity "results/stage-$VUS.json" "$VUS" "$DUR_S" >> results/capacity.csv
+            python3 .github/scripts/parse_capacity.py capacity "results/stage-$VUS.log" "$VUS" "$DUR_S" >> results/capacity.csv
             CODE=$?
             if [ "$CODE" = "10" ]; then STOPPED="breach-at-$VUS"; elif [ "$CODE" = "0" ]; then LAST_OK="$VUS"; else STOPPED="parser-error-at-$VUS(code=$CODE)"; fi
             tail -5 "results/stage-$VUS.log"
