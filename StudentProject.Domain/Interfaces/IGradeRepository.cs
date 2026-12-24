@@ -4,10 +4,6 @@ namespace StudentProject.Domain.Interfaces;
 
 public interface IGradeRepository
 {
-    Task<Grade?> GetByIdAsync(Guid id);
-    Task<IEnumerable<Grade>> GetAllAsync();
-    Task<Grade?> GetByNameAsync(string name);
-    Task AddAsync(Grade grade);
-    Task UpdateAsync(Grade grade);
-    Task DeleteAsync(Guid id);
+    Task<Grade?> GetByNameAsync(string name, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<Grade>> GetAllAsync(CancellationToken cancellationToken = default);
 }

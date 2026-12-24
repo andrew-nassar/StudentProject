@@ -1,16 +1,13 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using StudentProject.Domain.Entities;
 
 namespace StudentProject.Domain.Interfaces;
 
 public interface ITeacherRepository
 {
-    Task<Teacher?> GetByIdAsync(Guid id);
-    Task<IEnumerable<Teacher>> GetAllAsync();
-    Task<Teacher?> GetByUsernameAsync(string username);
-    Task AddAsync(Teacher teacher);
-    Task UpdateAsync(Teacher teacher);
-    Task DeleteAsync(Guid id);
-    IQueryable<Teacher> GetAllAsNoTracking();
+    Task<Teacher?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<Teacher?> GetByUsernameNormalizedAsync(string usernameNormalized, CancellationToken cancellationToken = default);
+    Task<(IReadOnlyList<Teacher> Items, int TotalCount)> GetPagedAsync(string? search, int page, int pageSize, CancellationToken cancellationToken = default);
+    Task<bool> UsernameExistsAsync(string usernameNormalized, Guid? excludeTeacherId = null, CancellationToken cancellationToken = default);
+    Task AddAsync(Teacher teacher, CancellationToken cancellationToken = default);
+    Task UpdateAsync(Teacher teacher, CancellationToken cancellationToken = default);
 }
