@@ -67,14 +67,35 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, LoginRes
         Guid? teacherId;
         string fullName;
         string username;
-        var passwordHash = admin?.PasswordHash ?? teacher?.PasswordHash ?? student!.PasswordHash;
-        var isActive = admin?.IsActive ?? teacher?.IsActive ?? student!.IsActive;
-        var failedCount = admin?.FailedLoginCount ?? teacher?.FailedLoginCount ?? student!.FailedLoginCount;
-        var lockedUntil = admin?.LockedUntilUtc ?? teacher?.LockedUntilUtc ?? student!.LockedUntilUtc;
+        string passwordHash;
+        bool isActive;
+        int failedCount;
+        DateTime? lockedUntil;
 
-        if (admin is not null) { role = UserRole.Admin; userId = admin.Id; teacherId = null; fullName = admin.FullName; username = admin.Username; }
-        else if (teacher is not null) { role = UserRole.Teacher; userId = teacher.Id; teacherId = teacher.Id; fullName = teacher.FullName; username = teacher.Username; }
-        else { role = UserRole.Student; userId = student!.Id; teacherId = student.TeacherId; fullName = student.FullName; username = student.Username; }
+        // NOTE: do not use ??-chains across the three account types — a null
+        // LockedUntilUtc / false IsActive on the matched account would fall
+        // through to the next (null) account.
+        if (admin is not null)
+        {
+            role = UserRole.Admin; userId = admin.Id; teacherId = null;
+            fullName = admin.FullName; username = admin.Username;
+            passwordHash = admin.PasswordHash; isActive = admin.IsActive;
+            failedCount = admin.FailedLoginCount; lockedUntil = admin.LockedUntilUtc;
+        }
+        else if (teacher is not null)
+        {
+            role = UserRole.Teacher; userId = teacher.Id; teacherId = teacher.Id;
+            fullName = teacher.FullName; username = teacher.Username;
+            passwordHash = teacher.PasswordHash; isActive = teacher.IsActive;
+            failedCount = teacher.FailedLoginCount; lockedUntil = teacher.LockedUntilUtc;
+        }
+        else
+        {
+            role = UserRole.Student; userId = student!.Id; teacherId = student.TeacherId;
+            fullName = student.FullName; username = student.Username;
+            passwordHash = student.PasswordHash; isActive = student.IsActive;
+            failedCount = student.FailedLoginCount; lockedUntil = student.LockedUntilUtc;
+        }
 
         if (lockedUntil is not null && lockedUntil > now)
         {
