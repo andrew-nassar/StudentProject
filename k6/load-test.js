@@ -1,3 +1,4 @@
+// NOTE: requires authenticated session cookies (see smoke-test.js login flow).
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Counter, Rate } from 'k6/metrics';
@@ -62,11 +63,11 @@ export function studentsPagination() {
         // credentials: 'include', // For cookie-based auth per README
     };
 
-    const res = http.get(`${BASE_URL}/api/v1/students?pageNumber=1&pageSize=20`, params);
+    const res = http.get(`${BASE_URL}/api/v1/teacher/students?pageNumber=1&pageSize=20`, params);
     
     const success = check(res, {
         'students status is 200': (r) => r.status === 200,
-        'has page data': (r) => r.json().items !== undefined && r.json().totalCount !== undefined,
+        'has page data': (r) => r.json().data && r.json().data.items !== undefined && r.json().totalCount !== undefined,
     });
     
     if (!success) {
@@ -81,7 +82,7 @@ export function studentsPagination() {
 
 // Test: Load - teachers pagination
 function teachersPagination() {
-    const res = http.get(`${BASE_URL}/api/v1/teachers?pageNumber=1&pageSize=20`, {
+    const res = http.get(`${BASE_URL}/api/v1/admin/teachers?page=1&pageSize=20`, {
         headers: {
             'Accept': 'application/json',
         },
@@ -96,7 +97,7 @@ function teachersPagination() {
 
 // Test: Load - videos pagination
 function videosPagination() {
-    const res = http.get(`${BASE_URL}/api/v1/videos?pageNumber=1&pageSize=20`, {
+    const res = http.get(`${BASE_URL}/api/v1/teacher/videos?page=1&pageSize=20`, {
         headers: {
             'Accept': 'application/json',
         },
@@ -112,7 +113,7 @@ function videosPagination() {
 // Test: Get student by ID
 function getStudent() {
     const studentId = studentCounter + 1;
-    const res = http.get(`${BASE_URL}/api/v1/students/${studentId}`, {
+    const res = http.get(`${BASE_URL}/api/v1/teacher/students/${studentId}`, {
         headers: {
             'Accept': 'application/json',
         },

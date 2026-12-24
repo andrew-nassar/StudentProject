@@ -1,3 +1,4 @@
+// NOTE: requires authenticated session cookies (see smoke-test.js login flow).
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Counter, Rate, Trend } from 'k6/metrics';
@@ -43,7 +44,7 @@ export function initVU() {
 function stressStudentsPagination() {
     const studentId = vuStudentIds[Math.floor(Math.random() * vuStudentIds.length)];
     
-    const res = http.get(`${BASE_URL}/api/v1/students?pageNumber=1&pageSize=20`, {
+    const res = http.get(`${BASE_URL}/api/v1/teacher/students?pageNumber=1&pageSize=20`, {
         headers: {
             'Accept': 'application/json',
         },
@@ -51,7 +52,7 @@ function stressStudentsPagination() {
     
     const success = check(res, {
         'students status 200': (r) => r.status === 200,
-        'has data': (r) => r.json().items !== undefined,
+        'has data': (r) => r.json().data && r.json().data.items !== undefined,
     });
     
     if (!success) {
@@ -66,7 +67,7 @@ function stressStudentsPagination() {
 
 // Test: Stress - teachers pagination
 function stressTeachersPagination() {
-    const res = http.get(`${BASE_URL}/api/v1/teachers?pageNumber=1&pageSize=20`, {
+    const res = http.get(`${BASE_URL}/api/v1/admin/teachers?page=1&pageSize=20`, {
         headers: {
             'Accept': 'application/json',
         },
@@ -82,7 +83,7 @@ function stressTeachersPagination() {
 
 // Test: Stress - videos pagination
 function stressVideosPagination() {
-    const res = http.get(`${BASE_URL}/api/v1/videos?pageNumber=1&pageSize=20`, {
+    const res = http.get(`${BASE_URL}/api/v1/teacher/videos?page=1&pageSize=20`, {
         headers: {
             'Accept': 'application/json',
         },
@@ -99,7 +100,7 @@ function stressVideosPagination() {
 // Test: Stress - get student by ID
 function stressGetStudent() {
     const studentId = vuStudentIds[0] || 1;
-    const res = http.get(`${BASE_URL}/api/v1/students/${studentId}`, {
+    const res = http.get(`${BASE_URL}/api/v1/teacher/students/${studentId}`, {
         headers: {
             'Accept': 'application/json',
         },

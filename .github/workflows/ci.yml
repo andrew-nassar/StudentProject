@@ -17,13 +17,47 @@ jobs:
           dotnet-version: '9.0.x'
 
       - name: Restore
-        run: dotnet restore StudentProject.sln
+        continue-on-error: true
+        run: |
+          set +e
+          dotnet restore StudentProject.sln > restore.log 2>&1
+          echo "RESTORE_EXIT=$?" >> restore.log
+          cat restore.log
+
+      - name: Surface restore errors as annotations
+        if: always()
+        run: |
+          grep -E "error " restore.log | head -30 | while IFS= read -r line; do echo "::error::$line"; done
+          grep -q "RESTORE_EXIT=0" restore.log || exit 1
 
       - name: Build
-        run: dotnet build StudentProject.sln -c Release --no-restore
+        continue-on-error: true
+        run: |
+          set +e
+          dotnet build StudentProject.sln -c Release --no-restore > build.log 2>&1
+          echo "BUILD_EXIT=$?" >> build.log
+          cat build.log
+
+      - name: Surface build errors as annotations
+        if: always()
+        run: |
+          grep -E ": error " build.log | head -60 | while IFS= read -r line; do echo "::error::$line"; done
+          grep -q "BUILD_EXIT=0" build.log || exit 1
 
       - name: Test
-        run: dotnet test StudentProject.sln -c Release --no-build --logger "trx;LogFileName=test-results.trx"
+        continue-on-error: true
+        run: |
+          set +e
+          dotnet test StudentProject.sln -c Release --no-build --logger "trx;LogFileName=test-results.trx" > test.log 2>&1
+          echo "TEST_EXIT=$?" >> test.log
+          cat test.log
+
+      - name: Surface test failures as annotations
+        if: always()
+        run: |
+          grep -E "^\s*(Failed|Error Message)" test.log | head -80 | while IFS= read -r line; do echo "::error::$line"; done
+          grep -E "error " test.log | head -20 | while IFS= read -r line; do echo "::error::$line"; done
+          grep -q "TEST_EXIT=0" test.log || exit 1
 
       - name: Upload test results
         if: always()

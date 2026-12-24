@@ -1,6 +1,55 @@
-@StudentProject.API_HostAddress = http://localhost:5049
+@base = http://localhost:5049
+@csrf = REPLACE_WITH_CSRF_TOKEN
 
-GET {{StudentProject.API_HostAddress}}/weatherforecast/
-Accept: application/json
+### Login (sets sp_session cookie; copy csrfToken)
+POST {{base}}/api/v1/auth/login
+Content-Type: application/json
 
+{ "username": "rootadmin", "password": "AdminPass123" }
+
+### Me
+GET {{base}}/api/v1/auth/me
+
+### Admin: create teacher
+POST {{base}}/api/v1/admin/teachers
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{ "fullName": "أحمد محمد", "username": "ahmed", "password": "TeacherPass123" }
+
+### Teacher: create student
+POST {{base}}/api/v1/teacher/students
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{ "fullName": "سارة علي", "username": "sara1", "password": "StudentPass123", "grade": "Primary1" }
+
+### Teacher: add manual video
+POST {{base}}/api/v1/teacher/videos
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{ "title": "Lesson 1", "youtubeUrl": "https://youtu.be/abc123XYZ09", "grade": "Primary1" }
+
+### Teacher: YouTube status / connect
+GET {{base}}/api/v1/teacher/youtube/status
 ###
+GET {{base}}/api/v1/teacher/youtube/connect
+
+### Teacher: initiate YouTube upload
+POST {{base}}/api/v1/teacher/youtube/uploads/initiate
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+Origin: http://localhost:5173
+
+{ "title": "Lesson 1", "grade": "Primary1", "contentType": "video/mp4", "fileSizeBytes": 1024, "madeForKids": false }
+
+### Teacher: complete YouTube upload (after browser PUT to uploadUrl)
+POST {{base}}/api/v1/teacher/youtube/uploads/complete
+Content-Type: application/json
+X-CSRF-TOKEN: {{csrf}}
+
+{ "uploadId": "REPLACE", "youtubeVideoId": "REPLACE" }
+
+### Student: my videos
+GET {{base}}/api/v1/student/videos
