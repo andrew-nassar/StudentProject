@@ -47,7 +47,7 @@ public sealed class ExceptionEnvelopeMiddleware
         context.Response.ContentType = "application/json";
         var payload = JsonSerializer.Serialize(
             ApiResponses.Error(message, code, errors),
-            new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+            new JsonSerializerOptions { PropertyNamingPolicy = new FrontendJsonNamingPolicy(), DictionaryKeyPolicy = new FrontendJsonNamingPolicy() });
         await context.Response.WriteAsync(payload);
     }
 }

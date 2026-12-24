@@ -37,7 +37,8 @@ var allowedOrigins = (securityOptions.AllowedOrigins is { Length: > 0 }
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
     {
-        options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
+        options.JsonSerializerOptions.PropertyNamingPolicy = new FrontendJsonNamingPolicy();
+        options.JsonSerializerOptions.DictionaryKeyPolicy = new FrontendJsonNamingPolicy();
         options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
     });
 
