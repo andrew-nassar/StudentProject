@@ -161,11 +161,16 @@ jobs:
           kill "$(cat /tmp/api.pid 2>/dev/null)" 2>/dev/null || true
           tail -40 results/api.log 2>/dev/null || true
 
-      - name: Surface load results as annotations
+      - name: Surface core results (specs, capacity, verdict)
         if: always()
         run: |
-          python3 .github/scripts/diagnose.py || true
+          python3 .github/scripts/diagnose.py core || true
           cat results/capacity.csv >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Surface stage diagnostics (checks, api log)
+        if: always()
+        run: |
+          python3 .github/scripts/diagnose.py stages || true
 
       - name: Upload load results
         if: always()
