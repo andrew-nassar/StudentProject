@@ -1,23 +1,38 @@
 import re, sys
 
 log = open("test.log", encoding="utf-8", errors="replace").read()
-fails = []
-# xUnit console format: "  Failed Ns.Test [1 ms]\n  Error Message:\n   ...\n  Stack Trace:\n   ..."
-pattern = re.compile(r"Failed (\S+) \[.*?\]\s*\n\s*Error Message:\s*\n(.*?)\n\s*Stack Trace:\s*\n(.*?)(?=\n\s*Failed |\n\s*Passed |\Z)", re.S)
-for m in pattern.finditer(log):
-    name, msg, stack = m.group(1), m.group(2).strip(), m.group(3).strip()
-    fails.append((name, msg, stack))
 
 def esc(s):
     return s.replace("%", "%25").replace("\r", "%0A").replace("\n", "%0A")
 
-if not fails:
-    print("::error::No structured failures parsed; tail of test.log follows")
+# Split into per-test blocks
+blocks = re.split(r"(?=\n\s*Failed \S+ \[)", log)
+count = 0
+for block in blocks:
+    m = re.search(r"Failed (\S+) \[", block)
+    if not m:
+        continue
+    name = m.group(1).split(".")[-1]
+    msg_m = re.search(r"Error Message:\s*\n(.*?)\n\s*Stack Trace:", block, re.S)
+    msg = msg_m.group(1).strip() if msg_m else "?"
+    frames = [l.strip() for l in block.splitlines() if "at StudentProject" in l]
+    frame = frames[0] if frames else ""
+    out_lines = []
+    if "Standard Output Messages" in block:
+        out = block.split("Standard Output Messages", 1)[1]
+        for line in out.splitlines():
+            s = line.strip()
+            if any(k in s for k in ("Exception", "error", "Error", "fail:", "InvalidOperation")) and len(s) > 3:
+                out_lines.append(s)
+            if len(out_lines) >= 2:
+                break
+    detail = " | ".join([msg[:300], frame[:180]] + [l[:220] for l in out_lines])
+    print(f"::error title={esc(name)}::{esc(detail)}")
+    count += 1
+    if count >= 25:
+        break
+
+if count == 0:
+    print("::error::No structured failures parsed")
     for line in log.splitlines()[-40:]:
         print(f"::error::{esc(line)}")
-    sys.exit(0)
-
-for name, msg, stack in fails[:25]:
-    short = name.split(".")[-1]
-    first_stack = next((l.strip() for l in stack.splitlines() if "at " in l), "")
-    print(f"::error title={esc(short)}::{esc(msg[:400] + ' | ' + first_stack[:200])}")

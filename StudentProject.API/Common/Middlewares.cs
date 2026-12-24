@@ -9,11 +9,13 @@ public sealed class ExceptionEnvelopeMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly ILogger<ExceptionEnvelopeMiddleware> _logger;
+    private readonly IWebHostEnvironment _environment;
 
-    public ExceptionEnvelopeMiddleware(RequestDelegate next, ILogger<ExceptionEnvelopeMiddleware> logger)
+    public ExceptionEnvelopeMiddleware(RequestDelegate next, ILogger<ExceptionEnvelopeMiddleware> logger, IWebHostEnvironment environment)
     {
         _next = next;
         _logger = logger;
+        _environment = environment;
     }
 
     public async Task InvokeAsync(HttpContext context)
@@ -30,7 +32,10 @@ public sealed class ExceptionEnvelopeMiddleware
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled error {TraceId}", context.TraceIdentifier);
-            await WriteErrorAsync(context, 500, "INTERNAL_ERROR", "حدث خطأ غير متوقع في الخادم");
+            var message = _environment.IsDevelopment() || _environment.IsEnvironment("Testing")
+                ? $"حدث خطأ غير متوقع في الخادم ({ex.GetType().Name}: {ex.Message})"
+                : "حدث خطأ غير متوقع في الخادم";
+            await WriteErrorAsync(context, 500, "INTERNAL_ERROR", message);
         }
     }
 
