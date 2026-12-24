@@ -10,7 +10,7 @@ public sealed class GradeRepository : IGradeRepository
     public GradeRepository(StudentProjectDbContext db) => _db = db;
 
     public async Task<Grade?> GetByNameAsync(string name, CancellationToken cancellationToken = default) =>
-        await _db.Grades.AsNoTracking().FirstOrDefaultAsync(g => g.Name == name, cancellationToken);
+        await _db.Grades.FirstOrDefaultAsync(g => g.Name == name, cancellationToken);
 
     public async Task<IReadOnlyList<Grade>> GetAllAsync(CancellationToken cancellationToken = default) =>
         await _db.Grades.AsNoTracking().OrderBy(g => g.Name).ToListAsync(cancellationToken);
@@ -95,12 +95,6 @@ public sealed class StudentRepository : IStudentRepository
 
     public async Task AddAsync(Student student, CancellationToken cancellationToken = default)
     {
-        if (student.Grade is not null)
-        {
-            // Attach the already-tracked/existing grade instead of inserting a duplicate.
-            _db.Attach(student.Grade);
-            student.Grade = null!;
-        }
         _db.Students.Add(student);
         await _db.SaveChangesAsync(cancellationToken);
     }
@@ -150,11 +144,6 @@ public sealed class VideoRepository : IVideoRepository
 
     public async Task AddAsync(Video video, CancellationToken cancellationToken = default)
     {
-        if (video.Grade is not null)
-        {
-            _db.Attach(video.Grade);
-            video.Grade = null!;
-        }
         _db.Videos.Add(video);
         await _db.SaveChangesAsync(cancellationToken);
     }
